@@ -3,156 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>📘 Maze Solving Guide</title>
-
+  <title>Maze Master · Rulebook &amp; DSA Reference</title>
   <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont,
-                   "SF Pro Text", "SF Pro Display",
-                   "Helvetica Neue", Arial, sans-serif;
-      background: #ffffff;
-      color: #111;
-      padding: 40px;
-      max-width: 900px;
-      margin: auto;
+      margin: 0;
+      padding: 40px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       line-height: 1.65;
     }
 
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 44px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
     h1 {
-      text-align: center;
-      margin-bottom: 30px;
+      margin: 0;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     h2 {
-      margin-top: 32px;
+      margin: 30px 0 10px;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
     }
+
+    p, li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    strong { color: var(--text); }
 
     ul {
-      margin-left: 22px;
+      padding-left: 20px;
+      margin: 8px 0 16px;
     }
 
-    li {
-      margin-bottom: 8px;
+    li { margin-bottom: 6px; }
+
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 24px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mono {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
     }
 
     footer {
-      margin-top: 50px;
-      padding-top: 20px;
-      border-top: 1px solid #ccc;
-      font-size: 14px;
-      text-align: center;
-      color: #555;
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 24px 20px; }
     }
 
     @media print {
-      body {
-        padding: 20px;
-      }
+      body { background: #ffffff; padding: 0; }
+      .container { border: none; box-shadow: none; padding: 0; }
+      .header-actions { display: none; }
     }
   </style>
 </head>
-
 <body>
+  <article class="container">
+    <header class="doc-header">
+      <div>
+        <div class="kicker">Official Documentation</div>
+        <h1>Maze Master — Rulebook &amp; DSA Reference</h1>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-primary">← Back to Studio</a>
+        <button type="button" class="btn" onclick="window.print()">Print Guide</button>
+      </div>
+    </header>
 
-<h1>📘 Maze Solving Guide</h1>
+    <h2>1. Objective &amp; Fair-Play Rules</h2>
+    <p>
+      Every grid generated in <strong>Maze Master</strong> is modeled as an unweighted graph
+      <code>G = (V, E)</code> where each cell is a vertex and each open corridor is an undirected edge.
+      Your goal is to navigate from the <strong>Start</strong> cell <code>(0, 0)</code> to the
+      <strong>Goal</strong> cell <code>(R - 1, C - 1)</code> in minimum time and fewest moves.
+    </p>
+    <ul>
+      <li><strong>Orthogonal Movement Only:</strong> Move Up, Down, Left, or Right. Diagonal jumps are prohibited.</li>
+      <li><strong>Solid Walls:</strong> Walls cannot be crossed. Collision checks prevent invalid transitions.</li>
+      <li><strong>Clean Backtracking:</strong> Stepping back along your immediate trail pops your active path stack without leaving visual clutter, though total moves affect your efficiency ratio against the BFS optimal path <code>L*</code>.</li>
+      <li><strong>Input Methods:</strong> Keyboard (<code>Arrow Keys</code> or <code>WASD</code>), Mouse corridor hover, Touch swipe on canvas, or the On-Screen D-Pad.</li>
+    </ul>
 
-<h2>👋 Welcome!</h2>
-<p>
-This maze is a fun challenge designed to test your <strong>logic, focus, and patience</strong>.
-Your mission is simple: find a clean path from the <strong>start</strong> to the <strong>exit</strong>
-without breaking any rules. Take your time and enjoy the process 🙂
-</p>
+    <h2>2. Scoring Formula</h2>
+    <p>
+      The live timer starts on your <strong>first valid move</strong>. Upon reaching the Goal, your score combines speed,
+      difficulty multiplier, and path efficiency relative to the shortest possible path <code>L*</code>:
+    </p>
+    <p class="mono">
+      Score = floor( max(50, 1000 - 10 * seconds) * difficultyBonus * (0.70 + 0.30 * efficiency) )
+    </p>
 
-<h2>🎯 1. What’s the Goal?</h2>
-<p>
-Start from the <strong>designated starting point</strong> and reach the
-<strong>designated exit point</strong> by carefully navigating through the maze corridors.
-Every maze is solvable — you just need the right path!
-</p>
+    <h2>3. Spanning-Tree Maze Generation Algorithms</h2>
+    <p>
+      With <em>0% Loops</em> selected, every generator constructs a <strong>Spanning Tree</strong> satisfying
+      <code>|E| = |V| - 1</code> — connected, acyclic, and guaranteed to have a unique simple path between any two cells.
+      Enabling braiding removes a percentage of dead-end walls to create a <strong>Cyclic Graph</strong>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Core Data Structure</th>
+          <th>Time</th>
+          <th>Structural Characteristic</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Randomized DFS</strong></td>
+          <td>Explicit LIFO Stack</td>
+          <td class="mono">O(V)</td>
+          <td>Long winding corridors; high river factor.</td>
+        </tr>
+        <tr>
+          <td><strong>Randomized Prim's</strong></td>
+          <td>Frontier Set</td>
+          <td class="mono">O(V)</td>
+          <td>Radial branching with frequent short dead ends.</td>
+        </tr>
+        <tr>
+          <td><strong>Randomized Kruskal's</strong></td>
+          <td>Disjoint-Set (Path Compression + Rank)</td>
+          <td class="mono">O(E log E)</td>
+          <td>Uniform local texture across the grid.</td>
+        </tr>
+        <tr>
+          <td><strong>Wilson's Algorithm</strong></td>
+          <td>Loop-Erased Random Walk Map</td>
+          <td class="mono">O(V log V) avg</td>
+          <td>Unbiased Uniform Spanning Tree (UST).</td>
+        </tr>
+        <tr>
+          <td><strong>Recursive Division</strong></td>
+          <td>Divide &amp; Conquer Partitions</td>
+          <td class="mono">O(V)</td>
+          <td>Rectangular chambers with single-cell portals.</td>
+        </tr>
+      </tbody>
+    </table>
 
-<h2>🧱 2. Understanding the Maze</h2>
-<ul>
-  <li>The maze is made up of clear pathways and solid walls</li>
-  <li>All paths have the same width</li>
-  <li>Walls are solid and cannot be crossed 🚫</li>
-  <li>There is only <strong>one start</strong> and <strong>one exit</strong></li>
-  <li>No hidden shortcuts or trick paths exist</li>
-</ul>
+    <h2>4. Graph Pathfinding Solvers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Solver</th>
+          <th>Data Structure</th>
+          <th>Time</th>
+          <th>Shortest Path?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Breadth-First Search (BFS)</strong></td>
+          <td>FIFO Queue (O(1) head index)</td>
+          <td class="mono">O(V + E)</td>
+          <td>Yes (Unweighted)</td>
+        </tr>
+        <tr>
+          <td><strong>Depth-First Search (DFS)</strong></td>
+          <td>LIFO Stack</td>
+          <td class="mono">O(V + E)</td>
+          <td>No (Suboptimal on cyclic graphs)</td>
+        </tr>
+        <tr>
+          <td><strong>Dijkstra's Algorithm</strong></td>
+          <td>Binary Min-Heap</td>
+          <td class="mono">O((V + E) log V)</td>
+          <td>Yes</td>
+        </tr>
+        <tr>
+          <td><strong>A* Search</strong></td>
+          <td>Binary Min-Heap + Manhattan <code>h(n)</code></td>
+          <td class="mono">O((V + E) log V)</td>
+          <td>Yes (Admissible heuristic)</td>
+        </tr>
+        <tr>
+          <td><strong>Bidirectional BFS</strong></td>
+          <td>Dual-Frontier FIFO Queues</td>
+          <td class="mono">O(b^(d/2))</td>
+          <td>Yes</td>
+        </tr>
+      </tbody>
+    </table>
 
-<h2>🚦 3. Starting & Finishing Rules</h2>
-<ul>
-  <li>Begin only from the marked starting point 🟢</li>
-  <li>Finish only at the marked exit 🔴</li>
-  <li>Entering or leaving the maze from anywhere else is not allowed</li>
-</ul>
-
-<h2>🧭 4. How You Can Move</h2>
-<ul>
-  <li>Move only through open corridors</li>
-  <li>You may move up, down, left, or right</li>
-  <li>Diagonal movement is not allowed ❌</li>
-  <li>Stay inside the maze paths at all times</li>
-</ul>
-
-<h2>🚫 5. Things to Avoid</h2>
-<ul>
-  <li>❌ Touching or crossing walls</li>
-  <li>❌ Skipping sections of the maze</li>
-  <li>❌ Marking or modifying maze walls</li>
-  <li>❌ Creating your own paths</li>
-  <li>❌ Using external tools or shortcuts</li>
-</ul>
-
-<h2>✅ 6. What You’re Allowed to Do</h2>
-<ul>
-  <li>✔ Trace your path smoothly and continuously</li>
-  <li>✔ Go back if you hit a dead end</li>
-  <li>✔ Pause, think, and continue when ready</li>
-  <li>✔ Use smart strategies like following one wall</li>
-</ul>
-
-<h2>✔ 7. When Is a Solution Valid?</h2>
-<p>
-Your solution counts if:
-</p>
-<ul>
-  <li>You start at the correct starting point</li>
-  <li>You finish at the correct exit</li>
-  <li>Your path stays completely inside the corridors</li>
-  <li>No walls are touched or crossed</li>
-  <li>All movement rules are followed</li>
-</ul>
-
-<h2>⏱️ 8. Time & Attempts</h2>
-<ul>
-  <li>You may solve the maze with or without a time limit</li>
-  <li>You can try as many times as you need</li>
-  <li>Only the final successful path is evaluated</li>
-</ul>
-
-<h2>🤝 9. Fair Play</h2>
-<ul>
-  <li>Rely on your own thinking and problem-solving skills</li>
-  <li>Avoid copying solutions or using automation</li>
-  <li>The goal is learning and enjoyment — not shortcuts</li>
-</ul>
-
-<h2>🎉 10. Final Words</h2>
-<p>
-Take it slow at first, speed up when you’re confident, and don’t be afraid to retry.
-Every mistake is part of learning. Have fun solving the maze — you’ve got this! 🚀
-</p>
-
-<footer>
-  <p>
-    🧩 Maze Generator Web Application<br />
-    Author: <strong>Shovon</strong><br />
-    GitHub:
-    <a href="https://github.com/shovon05" target="_blank">
-      https://github.com/shovon05
-    </a>
-  </p>
-</footer>
-
+    <footer>
+      <span>Maze Master · Academic DSA &amp; Interactive Canvas Showcase</span>
+      <span>Author: <strong>Shovon</strong> · <a href="https://github.com/shovon05/maze-generator" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    </footer>
+  </article>
 </body>
 </html>

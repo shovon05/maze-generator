@@ -1,75 +1,379 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>🧩 Maze Master</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Maze Master — An interactive Data Structures & Algorithms studio featuring spanning-tree maze generation, graph pathfinding visualization, and precision puzzle gameplay." />
+  <title>Maze Master · Interactive DSA Studio</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
 
-  <header>
-    <h1>🧩 Maze Master</h1>
-    <p class="subtitle">Navigate the path · Avoid the walls</p>
+  <!-- =============================
+       TOP STUDIO BAR
+       ============================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="22" height="22" rx="4" />
+          <path d="M3 10h11v7H9" />
+          <path d="M18 3v14h7" />
+          <circle cx="7" cy="6.5" r="1.4" fill="#10b981" stroke="none" />
+          <circle cx="21" cy="21.5" r="1.4" fill="#f43f5e" stroke="none" />
+        </svg>
+      </div>
+      <div>
+        <h1>Maze Master</h1>
+        <p class="subtitle">Spanning-Tree Generation &amp; Graph Pathfinding Studio</p>
+      </div>
+    </div>
+
+    <div id="topActions" class="top-actions">
+      <button id="themeBtn" type="button" class="btn-ghost" title="Toggle Dark / Architectural Light Theme" aria-label="Toggle color theme">
+        <span class="icon" id="themeIcon" aria-hidden="true">☀</span>
+        <span id="themeLabel">Light</span>
+      </button>
+      <button id="dpadToggleBtn" type="button" class="btn-ghost" title="Toggle On-Screen D-Pad" aria-pressed="false">
+        <span class="icon" aria-hidden="true">❖</span>
+        <span>D-Pad</span>
+      </button>
+      <button id="guideBtn" type="button" class="btn-ghost" title="Rules &amp; DSA Reference">
+        <span class="icon" aria-hidden="true">?</span>
+        <span>Guide</span>
+      </button>
+      <button id="printBtn" type="button" class="btn-ghost" title="Print Clean Maze Sheet (PDF / Paper)">
+        <span class="icon" aria-hidden="true">⎙</span>
+        <span>Print</span>
+      </button>
+    </div>
   </header>
 
-  <div id="topActions">
-    <button id="printBtn" class="hidden">🖨️ Print</button>
-    <button id="guideBtn" class="hidden">📘 Help</button>
-  </div>
-
-  <nav id="menu">
-    <button data-level="easy">🟢 Easy</button>
-    <button data-level="medium">🟡 Medium</button>
-    <button data-level="hard">🔴 Hard</button>
-  </nav>
-
-  <main>
-    <canvas id="mazeCanvas"></canvas>
-  </main>
-
-  <div id="controls" class="hidden">
-    <div class="control-row">
-      <button id="btnUp" class="d-pad">▲</button>
+  <!-- Print-only Architectural Header -->
+  <section id="printHeader" class="print-only" aria-hidden="true">
+    <div class="print-title-row">
+      <h2>Maze Master — Architectural Challenge Sheet</h2>
+      <span id="printDate"></span>
     </div>
-    <div class="control-row">
-      <button id="btnLeft" class="d-pad">◀</button>
-      <button id="btnDown" class="d-pad">▼</button>
-      <button id="btnRight" class="d-pad">▶</button>
-    </div>
-  </div>
+    <p id="printMeta" class="print-meta"></p>
+  </section>
 
-  <div id="resultOverlay" class="hidden">
-    <div id="resultBox">
-      <h2>🎉 Completed!</h2>
-      <div class="stats-grid">
-        <p id="timeText">--</p>
-        <p id="scoreText">--</p>
+  <!-- =============================
+       MAIN STUDIO WORKSPACE
+       ============================= -->
+  <div class="workspace">
+
+    <!-- LEFT: PLAYABLE & VISUALIZER STAGE -->
+    <main class="stage-column">
+      <!-- Live Telemetry HUD -->
+      <section class="hud-bar" aria-label="Live maze telemetry">
+        <div class="hud-item">
+          <span class="hud-label">Time</span>
+          <span id="hudTime" class="hud-value mono">0.0s</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Moves</span>
+          <span id="hudSteps" class="hud-value mono">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Optimal L*</span>
+          <span id="hudOptimal" class="hud-value mono">--</span>
+        </div>
+        <div class="hud-item hud-seed">
+          <span class="hud-label">Seed</span>
+          <div class="seed-group">
+            <input id="seedInput" type="text" class="seed-input mono" maxlength="12" aria-label="Maze seed" title="Edit seed and press Enter to reproduce maze" />
+            <button id="rerollSeedBtn" type="button" class="btn-mini" title="Generate new random seed" aria-label="Randomize seed">↻</button>
+          </div>
+        </div>
+        <div class="hud-item hud-status-wrap">
+          <span id="statusBadge" class="status-pill status-ready">Ready</span>
+        </div>
+      </section>
+
+      <!-- High-DPI Canvas Container -->
+      <div class="canvas-shell">
+        <canvas id="mazeCanvas" tabindex="0" aria-label="Interactive maze grid. Use arrow keys, WASD, mouse, or touch swipe to navigate from Start to Goal."></canvas>
+        <div class="canvas-legend" aria-hidden="true">
+          <span><i class="dot dot-start"></i> Start (0,0)</span>
+          <span><i class="dot dot-goal"></i> Goal</span>
+          <span><i class="dot dot-player"></i> Player</span>
+          <span><i class="dot dot-visited"></i> Explored</span>
+          <span><i class="dot dot-path"></i> Optimal Path</span>
+        </div>
       </div>
+
+      <!-- Fixed CSS-Grid On-Screen D-Pad (Direct Grid Children) -->
+      <div id="controls" class="hidden" role="group" aria-label="Directional movement pad">
+        <button id="btnUp" type="button" class="d-pad" aria-label="Move Up">▲</button>
+        <button id="btnLeft" type="button" class="d-pad" aria-label="Move Left">◀</button>
+        <button id="btnDown" type="button" class="d-pad" aria-label="Move Down">▼</button>
+        <button id="btnRight" type="button" class="d-pad" aria-label="Move Right">▶</button>
+      </div>
+
+      <!-- Graph Topology Strip -->
+      <section class="topology-strip" aria-label="Graph topology metrics">
+        <div class="topo-stat">
+          <span class="topo-k">|V| Vertices</span>
+          <span id="metricVertices" class="topo-v mono">--</span>
+        </div>
+        <div class="topo-stat">
+          <span class="topo-k">|E| Passages</span>
+          <span id="metricEdges" class="topo-v mono">--</span>
+        </div>
+        <div class="topo-stat">
+          <span class="topo-k">Graph Class</span>
+          <span id="metricClass" class="topo-v">--</span>
+        </div>
+        <div class="topo-stat">
+          <span class="topo-k">Dead Ends</span>
+          <span id="metricDeadEnds" class="topo-v mono">--</span>
+        </div>
+        <div class="topo-stat">
+          <span class="topo-k">Junctions</span>
+          <span id="metricJunctions" class="topo-v mono">--</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT: CONTROL & DSA INSPECTOR SIDEBAR -->
+    <aside class="inspector-column" aria-label="Algorithm controls and DSA telemetry">
+
+      <!-- 1. Difficulty & Grid Configuration -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Grid &amp; Topology</h2>
+          <span id="gridDimBadge" class="badge mono">10×10</span>
+        </div>
+
+        <nav id="menu" class="segmented" aria-label="Difficulty presets">
+          <button type="button" data-level="easy" class="active">Easy <small>10</small></button>
+          <button type="button" data-level="medium">Medium <small>20</small></button>
+          <button type="button" data-level="hard">Hard <small>30</small></button>
+          <button type="button" data-level="custom">Custom</button>
+        </nav>
+
+        <div class="control-grid">
+          <label class="field">
+            <span class="field-row">
+              <span>Dimensions</span>
+              <span id="sizeSliderVal" class="mono">10 × 10</span>
+            </span>
+            <input id="sizeSlider" type="range" min="6" max="40" value="10" />
+          </label>
+
+          <label class="field">
+            <span class="field-row">
+              <span>Graph Topology</span>
+              <span id="braidLabel" class="mono">Perfect Tree (0%)</span>
+            </span>
+            <select id="braidSelect">
+              <option value="0">Perfect Maze — Spanning Tree (0% loops)</option>
+              <option value="0.15">Braided Graph — Light Cycles (15% loops)</option>
+              <option value="0.35">Dense Cyclic Graph — Multi-Path (35% loops)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. Maze Generation Engine -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Maze Generator</h2>
+          <span id="genComplexityBadge" class="badge mono">O(V)</span>
+        </div>
+
+        <label class="field">
+          <span class="field-row"><span>Spanning-Tree Algorithm</span></span>
+          <select id="genAlgoSelect">
+            <option value="dfs">Randomized DFS (Recursive Backtracker)</option>
+            <option value="prims">Randomized Prim's (Frontier Tree)</option>
+            <option value="kruskal">Randomized Kruskal's (Disjoint-Set / Union-Find)</option>
+            <option value="wilsons">Wilson's Algorithm (Uniform Spanning Tree)</option>
+            <option value="division">Recursive Division (Divide &amp; Conquer)</option>
+          </select>
+        </label>
+
+        <div class="btn-row">
+          <button id="generateBtn" type="button" class="btn-primary">New Maze</button>
+          <button id="animateGenBtn" type="button" class="btn-secondary">Animate Build</button>
+        </div>
+
+        <div class="dsa-card" id="genDsaCard">
+          <div class="dsa-row">
+            <span class="dsa-label">Data Structure</span>
+            <span id="genDS" class="dsa-val mono">--</span>
+          </div>
+          <div class="dsa-row">
+            <span class="dsa-label">Time / Space</span>
+            <span id="genComplexity" class="dsa-val mono">--</span>
+          </div>
+          <p id="genDesc" class="dsa-desc">--</p>
+        </div>
+      </section>
+
+      <!-- 3. Graph Pathfinding & Solver -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Pathfinding Solver</h2>
+          <span id="solverComplexityBadge" class="badge mono">O((V+E) log V)</span>
+        </div>
+
+        <label class="field">
+          <span class="field-row"><span>Search Algorithm</span></span>
+          <select id="solverSelect">
+            <option value="astar">A* Search (Manhattan + Min-Heap)</option>
+            <option value="bfs">Breadth-First Search (FIFO Queue)</option>
+            <option value="bidirectional">Bidirectional BFS (Meet-in-the-Middle)</option>
+            <option value="dijkstra">Dijkstra's Algorithm (Binary Min-Heap)</option>
+            <option value="dfs">Depth-First Search (LIFO Stack)</option>
+          </select>
+        </label>
+
+        <div class="btn-row">
+          <button id="animateSolveBtn" type="button" class="btn-primary">Visualize Solve</button>
+          <button id="instantSolveBtn" type="button" class="btn-secondary">Instant</button>
+          <button id="clearPathBtn" type="button" class="btn-ghost-sm">Clear</button>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <button id="playPauseBtn" type="button" class="btn-mini" disabled title="Play / Pause animation (Space)">▶</button>
+          <button id="stepAnimBtn" type="button" class="btn-mini" disabled title="Advance one frame">⏭</button>
+          <label class="speed-control">
+            <span>Speed</span>
+            <input id="speedSlider" type="range" min="1" max="100" value="65" />
+          </label>
+        </div>
+
+        <div class="dsa-card">
+          <div class="dsa-row">
+            <span class="dsa-label">Data Structure</span>
+            <span id="solverDS" class="dsa-val mono">--</span>
+          </div>
+          <div class="dsa-row">
+            <span class="dsa-label">Explored / Path</span>
+            <span id="solverMetrics" class="dsa-val mono">--</span>
+          </div>
+          <p id="solverDesc" class="dsa-desc">--</p>
+        </div>
+
+        <button id="compareBtn" type="button" class="btn-outline-full">Benchmark All 5 Solvers</button>
+
+        <div id="benchmarkWrap" class="benchmark-wrap hidden">
+          <table class="benchmark-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Visited</th>
+                <th>Path</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Personal Best Records -->
+      <section class="panel panel-compact">
+        <div class="panel-head">
+          <h2>Personal Records</h2>
+          <button id="resetPlayerBtn" type="button" class="btn-link">Reset Run</button>
+        </div>
+        <div class="records-grid">
+          <div class="record-cell">
+            <span class="rec-lvl">Easy</span>
+            <span id="bestEasy" class="rec-val mono">--</span>
+          </div>
+          <div class="record-cell">
+            <span class="rec-lvl">Medium</span>
+            <span id="bestMedium" class="rec-val mono">--</span>
+          </div>
+          <div class="record-cell">
+            <span class="rec-lvl">Hard</span>
+            <span id="bestHard" class="rec-val mono">--</span>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+  </div>
+
+  <!-- =============================
+       VICTORY / COMPLETION MODAL
+       ============================= -->
+  <div id="resultOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div id="resultBox" class="modal-card">
+      <div class="modal-kicker">Run Completed</div>
+      <h2 id="resultTitle">Maze Solved</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Time</span>
+          <strong id="timeText" class="mono">--</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Score</span>
+          <strong id="scoreText" class="mono">--</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Efficiency</span>
+          <strong id="efficiencyText" class="mono">--</strong>
+        </div>
+      </div>
+      <p id="pathComparisonText" class="modal-sub"></p>
       <p id="highScoreText" class="highlight"></p>
-      <button id="replayBtn">🔄 Play Again</button>
+      <div class="modal-actions">
+        <button id="replayBtn" type="button" class="btn-primary">Play Again</button>
+        <button id="showOptimalAfterWinBtn" type="button" class="btn-secondary">Compare Optimal A*</button>
+        <button id="closeResultBtn" type="button" class="btn-ghost-sm">Dismiss</button>
+      </div>
     </div>
   </div>
 
-  <div id="guideOverlay" class="hidden">
-    <div id="guideBox">
-      <h2>📘 How to Play</h2>
-      <ul>
-        <li>🟢 <strong>Start</strong> at Green · 🔴 <strong>End</strong> at Red</li>
-        <li>💻 <strong>PC:</strong> Use Arrow Keys or Mouse</li>
-        <li>📱 <strong>Mobile:</strong> Use the On-Screen Buttons</li>
-        <li>🚫 <strong>Rules:</strong> Don't hit walls. No diagonals.</li>
-      </ul>
-      <button id="closeGuideBtn">Got it!</button>
+  <!-- =============================
+       GUIDE & DSA REFERENCE MODAL
+       ============================= -->
+  <div id="guideOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div id="guideBox" class="modal-card modal-wide">
+      <div class="modal-kicker">Studio Manual</div>
+      <h2 id="guideTitle">How to Play &amp; Explore DSA</h2>
+      <div class="guide-columns">
+        <div>
+          <h3>Navigation Rules</h3>
+          <ul>
+            <li><strong>Start</strong> at Emerald <code>(0, 0)</code> and reach the Crimson Goal.</li>
+            <li><strong>Keyboard:</strong> Arrow Keys or <code>WASD</code> to move; <code>R</code> for new maze; <code>Space</code> to pause animation.</li>
+            <li><strong>Mouse / Touch:</strong> Hover or drag across open cells, or swipe directly on the canvas.</li>
+            <li><strong>No Wall Crossing:</strong> Backtracking pops your active path cleanly without penalty stacking.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>DSA Highlights</h3>
+          <ul>
+            <li><strong>Perfect vs. Braided:</strong> Spanning trees have <code>|E| = |V| - 1</code> and a unique path. Enable loops to see <strong>A*</strong> &amp; <strong>BFS</strong> beat <strong>DFS</strong>!</li>
+            <li><strong>Kruskal's:</strong> Uses explicit <code>DisjointSet</code> with Path Compression + Union by Rank.</li>
+            <li><strong>Dijkstra / A*:</strong> Powered by a custom Binary <code>MinHeap</code> priority queue.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <a href="guide.html" class="btn-secondary link-btn">Open Full Printable Rulebook</a>
+        <button id="closeGuideBtn" type="button" class="btn-primary">Got It</button>
+      </div>
     </div>
   </div>
 
-  <footer>
-    <p>Designed by <strong>Shovon</strong> · <a href="https://github.com/shovon05" target="_blank">GitHub</a></p>
+  <footer class="site-footer">
+    <p>
+      Engineered by <strong>Shovon</strong> · Academic DSA &amp; Interactive Canvas Showcase ·
+      <a href="guide.html">Rulebook</a> ·
+      <a href="https://github.com/shovon05/maze-generator" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
   </footer>
 
   <script src="maze.js"></script>
+  <script src="algorithms.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

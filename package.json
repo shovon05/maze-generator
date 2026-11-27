@@ -1,0 +1,25 @@
+{
+  "name": "maze-generator",
+  "version": "2.0.0",
+  "description": "Interactive DSA Maze Studio — spanning-tree maze generation, graph pathfinding visualization, and precision puzzle gameplay.",
+  "main": "maze.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:verbose": "node --test --test-reporter=spec tests/*.test.js"
+  },
+  "keywords": [
+    "maze",
+    "algorithms",
+    "data-structures",
+    "dfs",
+    "bfs",
+    "astar",
+    "dijkstra",
+    "kruskal",
+    "prims",
+    "wilsons",
+    "union-find"
+  ],
+  "author": "Shovon",
+  "license": "MIT"
+}

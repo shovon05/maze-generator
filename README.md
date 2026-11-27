@@ -1,88 +1,111 @@
-# 🧩 Maze Generator Web App
+# Maze Master — Interactive DSA Studio
 
-A modern, interactive **maze generator and solver web application** built with pure **HTML, CSS, and JavaScript**.  
-The project focuses on logic, spatial reasoning, and clean user experience with a futuristic UI.
+An interactive **Data Structures & Algorithms (DSA) studio and precision maze puzzle** built with pure **HTML5 Canvas, CSS3, and Vanilla JavaScript** — zero frameworks, zero runtime dependencies.
 
----
+Designed to showcase academic graph theory, spanning-tree construction, custom data structures (`DisjointSet`, `MinHeap`), and pathfinding visualization inside a refined, high-DPI studio interface.
 
-## ✨ Features
-
-- 🧠 **Algorithmic maze generation** (DFS / recursive backtracking)
-- 🎚️ **Multiple difficulty levels**
-  - 🟢 Easy
-  - 🟡 Medium
-  - 🔴 Hard
-- 🖱️ **Mouse-based maze solving**
-- 🚫 Wall collision detection (no cheating)
-- ✨ **Glowing path trail**
-- 🏆 **Time-based scoring system**
-- 💾 **High score persistence** (localStorage)
-- 🖨️ **Print maze as PDF**
-- 📘 **Built-in guide popup**
-- 🎨 **Futuristic glassmorphism UI**
-- 🍎 **macOS / iOS system fonts**
-- 🌐 Fully deployable on **GitHub Pages**
+**Live Demo:** [https://shovon05.github.io/maze-generator/](https://shovon05.github.io/maze-generator/)
 
 ---
 
-## 🎮 How to Play
+## Core DSA Capabilities
 
-1. Select a difficulty level
-2. Start from the 🟢 **green cell**
-3. Navigate through corridors using your mouse
-4. Do **not** touch or cross walls
-5. Reach the 🔴 **red exit**
-6. Finish as fast as possible for a higher score
+### 1. Spanning-Tree Maze Generation (`maze.js`)
+When **0% Loops** is active, every generator constructs a **Perfect Maze** (a spanning tree satisfying `|E| = |V| - 1`, connected and acyclic). Enabling **Braided / Cyclic Graph** mode removes a percentage of dead-end walls so multi-path shortest-path behavior can be studied.
 
----
+| Algorithm | Data Structure | Time Complexity | Space Complexity | Structural Texture |
+| :--- | :--- | :--- | :--- | :--- |
+| **Randomized DFS** | Explicit LIFO Stack | `O(V)` | `O(V)` | Long winding corridors, high river factor |
+| **Randomized Prim's** | Frontier Set | `O(V)` | `O(V)` | Radial branching with many short dead ends |
+| **Randomized Kruskal's** | `DisjointSet` (Path Compression + Rank) | `O(E log E)` | `O(V + E)` | Balanced uniform local branching |
+| **Wilson's Algorithm** | Loop-Erased Random Walk Map | `O(V log V)` avg | `O(V)` | Unbiased **Uniform Spanning Tree (UST)** |
+| **Recursive Division** | Divide & Conquer Partitions | `O(V)` | `O(log V) – O(V)` | Rectangular chambers with single portals |
 
-## 📘 Maze Rules (Quick Summary)
+### 2. Graph Pathfinding & Benchmarks (`algorithms.js`)
+Visualize exploration wavefronts, active frontiers, and optimal paths step-by-step, or run **Benchmark All 5 Solvers** to compare explored vertex counts and runtime on the exact same graph.
 
-- Start only from the green cell
-- Finish only at the red cell
-- Move up, down, left, or right
-- No diagonal movement
-- No wall crossing
-- Backtracking is allowed
+| Solver | Data Structure | Time Complexity | Optimal Shortest Path? |
+| :--- | :--- | :--- | :--- |
+| **A\* Search** | Binary `MinHeap` + Manhattan `h(n)` | `O((V + E) log V)` | Yes (Admissible heuristic) |
+| **Breadth-First Search (BFS)** | FIFO Queue (`O(1)` head pointer) | `O(V + E)` | Yes (Unweighted) |
+| **Bidirectional BFS** | Dual-Frontier FIFO Queues | `O(b^(d/2))` | Yes |
+| **Dijkstra's Algorithm** | Binary `MinHeap` Priority Queue | `O((V + E) log V)` | Yes |
+| **Depth-First Search (DFS)** | Explicit LIFO Stack | `O(V + E)` | No (Demonstrates suboptimality on cyclic graphs) |
 
-A full rulebook is available inside the app via **📘 How to Solve**.
-
----
-
-## 🖨️ Printing
-
-- Click **🖨️ Print** after generating a maze
-- Opens the system print dialog
-- You can:
-  - Save as PDF
-  - Print physically
-- Designed to be clean and exam-friendly
+### 3. Reproducible Seeds & Graph Telemetry
+- **Seeded PRNG (Mulberry32 + FNV-1a):** Every maze has a shareable seed so layouts can be reproduced or benchmarked across algorithms.
+- **Live Topology Metrics:** Displays `|V|` vertices, `|E|` passages, graph class (`Spanning Tree` vs `Cyclic Graph`), dead ends, junctions, and the BFS optimal baseline `L*`.
 
 ---
 
-## 🛠️ Tech Stack
+## Studio UI & Gameplay Features
 
-- **HTML5**
-- **CSS3**
-- **Vanilla JavaScript**
-- No frameworks
-- No external libraries
-
----
-
-## 🚀 Live Demo
-
-👉 https://shovon05.github.io/maze-generator/
-
----
-
-## 👨‍💻 Author
-
-**Shovon**  
-🐙 GitHub: https://github.com/shovon05
+- **High-DPI Canvas (`devicePixelRatio`):** Razor-sharp wall geometry across `6×6` to `40×40` grids and all screen densities.
+- **Dual Theme:** **Obsidian Studio** (dark) and **Architectural Paper** (light) persisted in `localStorage`.
+- **Multi-Modal Controls:**
+  - **Keyboard:** `Arrow Keys` or `WASD` to move, `R` for a new maze, `Space` to play/pause animation, `Esc` to close modals.
+  - **Mouse:** Smooth corridor hover/gliding with strict wall collision detection.
+  - **Mobile / Touch:** Canvas swipe gestures + responsive CSS Grid On-Screen D-Pad.
+- **Smart Backtracking Trail:** Returning along your immediate path pops the active trail cleanly while tracking efficiency against optimal path length `L*`.
+- **Scoring & Personal Records:** Live timer (starts on first move), time + efficiency + difficulty multiplier scoring, and persistent high scores per difficulty (`Easy`, `Medium`, `Hard`).
+- **Exam-Friendly Print Mode:** `@media print` renders a crisp black-on-white architectural maze sheet with grid, algorithm, seed, and optimal `L*` metadata.
+- **Standalone Printable Rulebook:** Available in-app and at [`guide.html`](guide.html).
 
 ---
 
-## 📜 License
+## Project Structure
 
-This project is open-source and free to use for educational and personal purposes.
+```text
+maze-generator/
+├── index.html         # Studio workspace, HUD, DSA inspector, modals
+├── style.css          # Dark/Light design tokens, responsive layout, @media print
+├── maze.js            # Maze class, DisjointSet (Union-Find), Mulberry32 PRNG, 5 generators
+├── algorithms.js      # Binary MinHeap, 5 pathfinding solvers, compareSolvers() benchmark
+├── script.js          # Canvas renderer, input handlers, animation loop, scoring & print controller
+├── guide.html         # Standalone printable rulebook & DSA reference
+├── tests/
+│   └── maze.test.js   # Node.js native test suite (25 tests covering DSA invariants & solvers)
+└── package.json       # Test runner scripts (zero runtime dependencies)
+```
+
+---
+
+## Running Unit Tests
+
+Requires **Node.js 18+** (uses the built-in `node:test` runner — no `npm install` needed):
+
+```bash
+npm test
+# or verbose spec output:
+npm run test:verbose
+```
+
+The test suite verifies:
+- `DisjointSet` union-by-rank, path compression, and cycle detection
+- `MinHeap` comparator ordering and edge cases
+- Mulberry32 PRNG determinism across seeds
+- Spanning-tree invariants (`|E| = |V| - 1`, full connectivity, wall symmetry, outer borders) across all 5 generators and rectangular/square dimensions
+- Step-replay parity (confirming animated steps reconstruct the exact final maze grid bit-for-bit)
+- Graph braiding (`E > V - 1`) and path validity/optimality across all 5 solvers
+
+---
+
+## Running Locally
+
+Open [`index.html`](index.html) directly in any modern browser, or serve locally:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then visit `http://localhost:8080`.
+
+---
+
+## Author
+
+**Shovon** · GitHub: [@shovon05](https://github.com/shovon05)
+
+## License
+
+Open-source under the MIT License for educational and personal use.
